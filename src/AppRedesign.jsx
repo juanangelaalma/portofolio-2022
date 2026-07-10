@@ -16,6 +16,27 @@ import Skills from './components/redesign/sections/Skills';
 import Contact from './components/redesign/sections/Contact';
 import Footer from './components/redesign/sections/Footer';
 
+async function sendChatMessage(text, conversation) {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: conversation.map((item) => ({ role: item.role, content: item.text })),
+      }),
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Chat request failed.');
+    return data.message;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
+
 function AppRedesign() {
   const [isLoading, setIsLoading] = useState(true);
 
@@ -75,8 +96,9 @@ function AppRedesign() {
           <ChatPopup
             author="Juan"
             title="JuanBot"
-            subtitle="Chatbot (coming soon)"
-            message="Hey! Leave a message here — I'll connect this to a chatbot soon."
+            subtitle="Portfolio assistant"
+            message="Hi! Ask me anything about Juan's experience, projects, skills, or availability."
+            onSendMessage={sendChatMessage}
             delayMs={800}
             enableSound={true}
             userAvatarSrc={""}

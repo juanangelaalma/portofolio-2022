@@ -208,7 +208,8 @@ export default function ChatPopup({
     if (!text || isSending) return;
 
     const userMsg = { id: makeId(), role: 'user', text };
-    setThread((prev) => [...prev, userMsg]);
+    const conversation = [...thread, userMsg];
+    setThread(conversation);
     setDraft('');
 
     if (typeof onSendMessage !== 'function') {
@@ -225,7 +226,7 @@ export default function ChatPopup({
 
     setIsSending(true);
     try {
-      const result = await onSendMessage(text);
+      const result = await onSendMessage(text, conversation);
 
       if (typeof result === 'string' && result.trim()) {
         setThread((prev) => [...prev, { id: makeId(), role: 'assistant', text: result }]);
@@ -240,6 +241,15 @@ export default function ChatPopup({
           .filter((m) => m.text.trim().length > 0);
         if (normalized.length) setThread((prev) => [...prev, ...normalized]);
       }
+    } catch {
+      setThread((prev) => [
+        ...prev,
+        {
+          id: makeId(),
+          role: 'assistant',
+          text: 'Sorry, the chatbot is temporarily unavailable. Please try again shortly.',
+        },
+      ]);
     } finally {
       setIsSending(false);
     }
