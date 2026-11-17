@@ -127,7 +127,7 @@ export default function Hero() {
             </svg>
           </motion.a>
           <motion.a
-            href="/cv/20-05-24-juan-angela-alma.pdf"
+            href="/cv.pdf"
             target="_blank"
             className="btn-secondary"
             whileHover={{ scale: 1.05 }}
