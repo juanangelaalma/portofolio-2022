@@ -1,15 +1,9 @@
 {
-  "short_name": "Juan Angela Alma | Software Enginer",
-  "name": "Create React App Sample",
-  "icons": [
-    {
-      "src": "icon.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    }
-  ],
+  "short_name": "Juan Alma",
+  "name": "Juan Angela Alma — Backend Software Engineer",
+  "icons": [{ "src": "icon.png", "type": "image/png", "sizes": "208x192" }],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#a3dafe",
+  "background_color": "#fff9e9"
 }
