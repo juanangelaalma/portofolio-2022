@@ -45,7 +45,8 @@ h1 { font: 400 clamp(5.5rem, min(10.45vw, 16.2svh), 10.5rem)/.91 var(--display);
 .speech {
   position: absolute; left: 50%; bottom: calc(100% + 1.25rem); transform: translateX(-50%);
   display: flex; align-items: center; gap: .625rem; background: #fffef7; color: var(--ink);
-  white-space: nowrap; padding: .5rem 1rem; font: 400 clamp(1.5rem, 2.15vw, 2.25rem)/1.1 var(--display);
+  width: max-content; max-width: min(22rem, 36vw); text-align: center; text-wrap: balance;
+  padding: .5rem 1rem; font: 400 clamp(1.5rem, 2.15vw, 2.25rem)/1.1 var(--display);
   box-shadow: 0 -3px #fffef7, 0 3px #fffef7, 0 -6px var(--ink), 0 6px var(--ink), 3px 0 var(--ink), -3px 0 var(--ink), 4px 9px #17274442;
 }
 .speech::after, .speech::before {
@@ -85,7 +86,8 @@ h1 { font: 400 clamp(5.5rem, min(10.45vw, 16.2svh), 10.5rem)/.91 var(--display);
 @media (max-width: 48rem), (max-aspect-ratio: 9/10) {
   #home {
     --scene: max(53vw, 63svh);
-    --scene-width: max(156%, min(95svh, 226%));
+    --scene-width: max(156vw, min(95svh, 226vw));
+    --byte-x: calc(114vw - var(--scene-width) * .266);
     --byte-size: clamp(7rem, min(43vw, 21svh), 16rem);
     --feet: calc(var(--scene) * .23);
     min-height: 100svh;
@@ -106,13 +108,17 @@ h1 { font: 400 clamp(5.5rem, min(10.45vw, 16.2svh), 10.5rem)/.91 var(--display);
   .sky .valley { height: calc(var(--scene) * .61); right: -31%; }
   .sky .clouds { top: 15%; bottom: 2%; inset-inline: -54%; mask-image: linear-gradient(transparent 10%, black 48%); }
   .birds { top: auto; bottom: calc(var(--feet) + var(--byte-size) * .95); left: 12%; width: 16%; }
-  .pet { bottom: var(--feet); left: calc(114% - var(--scene-width) * .266); width: var(--byte-size); min-width: 0; }
-  .speech { font-size: 1.3rem; padding: .375rem .625rem; gap: .375rem; bottom: calc(100% + .9rem); }
+  .pet { bottom: var(--feet); left: var(--byte-x); width: var(--byte-size); min-width: 0; }
+  .speech {
+    max-width: min(15rem, calc(100vw - 4rem));
+    transform: translateX(min(-50%, calc(100vw - var(--byte-x) - 100% - 1rem)));
+    font-size: 1.3rem; padding: .375rem .625rem; gap: .375rem; bottom: calc(100% + .9rem);
+  }
   .scroll-hint { bottom: .75rem; }
 }
 @media (max-width: 48rem) and (max-height: 46rem) {
   #home { --byte-size: clamp(6.5rem, 18svh, 8rem); }
-  .hero-content { padding-top: 5.25rem; padding-bottom: calc(var(--feet) + var(--byte-size) * 1.084 + 5rem); }
+  .hero-content { padding-top: 5.25rem; }
   .actions { margin-top: 1rem; }
   .summary { margin-top: .625rem; }
 }
