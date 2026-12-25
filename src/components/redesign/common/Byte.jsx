@@ -15,12 +15,18 @@ function Heart() {
   );
 }
 
-const greeting = 'Hi, I’m Byte!';
+const dialogue = [
+  'Hi, I’m Byte!',
+  'Looking for Juan?',
+  'If you hire Juan, you hire me too!',
+  'He writes code. I catch bugs.',
+  'Want to see our work?',
+];
 const reactions = ['Purr…', 'Type BYTE!', 'High five!', 'Meow!'];
 
 export default function Byte({ night }) {
   const pet = useRef(null);
-  const [message, setMessage] = useState(greeting);
+  const [message, setMessage] = useState(dialogue[0]);
 
   useEffect(() => {
     const button = pet.current;
@@ -31,14 +37,17 @@ export default function Byte({ night }) {
     let typed = '';
     let visible = false;
     let playing = false;
+    let dialogueIndex = 0;
     let sequence;
     let idleTimer;
     let resetTimer;
+    let dialogueTimer;
 
     function stop() {
       sequence?.kill();
       clearTimeout(idleTimer);
       clearTimeout(resetTimer);
+      clearTimeout(dialogueTimer);
       gsap.set(hearts, { opacity: 0 });
       gsap.set(sprite, { clearProps: 'transform' });
     }
@@ -46,11 +55,21 @@ export default function Byte({ night }) {
     function idle() {
       stop();
       playing = false;
-      setMessage(greeting);
+      setMessage(dialogue[dialogueIndex]);
+      rest();
+      if (!visible || reduced.matches) return;
+      dialogueTimer = setTimeout(() => {
+        dialogueIndex = (dialogueIndex + 1) % dialogue.length;
+        idle();
+      }, 5200);
+    }
+
+    // Blinking and following the pointer must not restart the dialogue timer.
+    function rest() {
       setFrame(sprite, 0, 0);
       if (!visible || reduced.matches) return;
       idleTimer = setTimeout(() => {
-        if (night) {
+        if (night && dialogueIndex === dialogue.length - 1) {
           setMessage('Zzz…');
           sequence = gsap.timeline();
           for (let i = 0; i <= 4; i++) {
@@ -58,7 +77,7 @@ export default function Byte({ night }) {
           }
         } else {
           setFrame(sprite, 0, 1);
-          resetTimer = setTimeout(idle, 145);
+          resetTimer = setTimeout(rest, 145);
         }
       }, 4100);
     }
@@ -99,7 +118,7 @@ export default function Byte({ night }) {
       if (sequence) {
         sequence.kill();
         sequence = undefined;
-        setMessage(greeting);
+        setMessage(dialogue[dialogueIndex]);
       }
       const box = button.getBoundingClientRect();
       const angle = Math.atan2(event.clientX - box.left - box.width / 2, box.top + box.height / 3 - event.clientY);
@@ -107,7 +126,7 @@ export default function Byte({ night }) {
       setFrame(sprite, direction < 8 ? 9 : 10, direction % 8);
       clearTimeout(idleTimer);
       clearTimeout(resetTimer);
-      resetTimer = setTimeout(idle, 1400);
+      resetTimer = setTimeout(rest, 1400);
     }
 
     function type(event) {
@@ -148,7 +167,9 @@ export default function Byte({ night }) {
 
   return (
     <button ref={pet} type="button" className="pet" aria-label="Pet Byte the cat">
-      <span className="speech" role="status">{message}<Heart /></span>
+      <span className="speech" role="status" aria-live={dialogue.includes(message) || message === 'Zzz…' ? 'off' : 'polite'}>
+        <span>{message}</span><Heart />
+      </span>
       <span className="sprite" aria-hidden="true" />
       {['one', 'two', 'three'].map((name) => (
         <svg key={name} className={`spark ${name}`} viewBox="0 0 13 15" aria-hidden="true">
